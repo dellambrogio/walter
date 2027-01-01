@@ -212,4 +212,4 @@ lands on a street that connects, a few dozen metres from the click.
 3. Reload.
 4. Open it on the map, **Delete** it, open Plan.
 
-**Expected:** 1: the same as for another hike, with its name in place of from where to where; the connections come within seconds (regression: a link to a hike stayed at looking for the stop); in winter Check has the snow on its way too. 2: the plan goes the other way round, at the same step. 3: it's still there. 4: Plan is empty.
+**Expected:** 1: the same as for another hike, with its name in place of from where to where; the connections come within seconds (regression: a link to a hike stayed at looking for the stop); in winter Go? has the snow on its way too. 2: the plan goes the other way round, at the same step. 3: it's still there. 4: Plan is empty.

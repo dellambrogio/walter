@@ -95,7 +95,7 @@ export function TripPlanner({ travel, planKey, stopsKey = '', hike, color, fetch
     const more = (search: string | null) => (search ? later[search]?.trips : null) ?? []
     return { ...first, out: [...first.out, ...more(first.sbb_out)], back: [...first.back, ...more(first.sbb_back)] }
   }, [first, later])
-  // With those picked, when the search didn't give them: an earlier one there, from Check's warning (route/earlierTrain.ts), or a later one from before a reload
+  // With those picked, when the search didn't give them: an earlier one there, from Go?'s warning (route/earlierTrain.ts), or a later one from before a reload
   const { out: pickedOut, back: pickedBack } = picked
   const data = useMemo<Connections | null>(
     () => listed && { ...listed, out: listed.start_stop ? withPicked(listed.out, pickedOut) : listed.out, back: listed.end_stop ? withPicked(listed.back, pickedBack) : listed.back },

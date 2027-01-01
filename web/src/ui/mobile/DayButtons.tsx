@@ -1,4 +1,4 @@
-// What to do with a planned day: its tickets, the calendar, and what the place adds (Plan's Check: the map, Share)
+// What to do with a planned day: its tickets, the calendar, and what the place adds (Plan's Go?: the map)
 
 import type { ReactNode } from 'react'
 import { CalendarButton } from '../trip/CalendarButton'

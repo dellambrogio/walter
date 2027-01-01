@@ -2,11 +2,11 @@
 
 The third tab: one day out, from the weather to the train home (`mobile/PlanPage.tsx`, `trip/`, the checks in `route/`). It's kept in this browser.
 
-**Four steps**: **Where**, **Day**, **Travel**, **Check**, each a tab.
+**Four steps**: **Where**, **Day**, **Travel**, **Go?**, each a tab.
 
 - **Only the tabs and Back and Next go from one step to another.** A day or a connection picked stays where it is. The one exception: **a hike picked in Where goes on to Day**.
-- **Back and Next are always in view**, at the bottom of every step, in the same place; grey where there's nothing to go to. Always these two words.
-- Where and Day can always be opened; Travel and Check once there's a hike and a day.
+- **Back and Next are always in view**, at the bottom of every step, in the same place; grey where there's nothing to go to. Always these two words, but in Go?, the last step, **Share the day** is in Next's place.
+- Where and Day can always be opened; Travel and Go? once there's a hike and a day.
 
 A hike is planned from **Plan this hike** on a card, or picked in Where or in [the list of Hikes](finding.md), which opens Day. Picked there again, what's planned is at the step it was.
 
@@ -18,8 +18,8 @@ A hike is planned from **Plan this hike** on a card, or picked in Where or in [t
 - **Day**: **none is ever picked for you**, and Next waits for one. **The selected day is one for the whole app**, as the selected hike is: one tapped in Weather is picked here too, and it changes only when someone picks another or deselects it, never with the hike. Only a link to a hike on its day brings one. The one picked, tapped again, isn't any more. The days, with the weather at the hike; without a hike, each with a small map of Switzerland's weather, as where to go is still open.
 - **Travel**: there, on the way, back. Each way shows what it goes with: the SBB's logo for every train, PostBus's only for its own buses, a plain sign for the others. A tap opens its other connections. Lunch can be changed.
   **⇄** goes the other way round, where that makes sense.
-- **Check**: a green tick for what's fine, a grey sign for what isn't known, a warning for what speaks against the day (weather, snow, avalanches, daylight, closures, wind). **Not known is never shown as fine.**
-  Under it the day ready to go: the weather on the way, the day by the hour, the tickets, Add to calendar, Show on the map, Share the day.
+- **Go?**: a green tick for what's fine, a grey sign for what isn't known, a warning for what speaks against the day (weather, snow, avalanches, daylight, closures, wind). **Not known is never shown as fine.**
+  Under it the day ready to go: the day by the hour, the tickets, Add to calendar, Show on the map. No weather there: the overview has it, and the warning says what's against the day.
 
 ## Rules
 
@@ -27,7 +27,7 @@ A hike is planned from **Plan this hike** on a card, or picked in Where or in [t
 - **Without a start station** it asks for one, in its place; with **No public transport** the plan is the way alone, from an hour that can be picked.
 - **Starting or ending at the start station**: nothing to take there or back, and it says so.
 - **What's picked in Travel** (the connections, when to start, lunch) **is kept over a reload**, for that hike, day and start station; × takes it out with the hike.
-- **The connection picked is what everything shows**: the map, the overview, Check, the calendar, the shared picture and the Flyover.
+- **The connection picked is what everything shows**: the map, the overview, Go?, the calendar, the shared picture and the Flyover.
 - Another connection there moves the finish, so the ways back are asked again; the last answer stays meanwhile.
 - **The timetable can't be reached**: it says so, with Try again; the rest stays. No connection says why ("No stop near the start").
 - A warning is never left out of what's shared.

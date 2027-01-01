@@ -19,7 +19,7 @@ export const Sign = () => (
   </svg>
 )
 
-/** list: what was looked at as a list with checkmarks (Plan's Check), under the warning and not in it */
+/** list: what was looked at as a list with checkmarks (Plan's Go?), under the warning and not in it */
 export function DayWarning({ check, list = false }: { check: DayCheck | null; list?: boolean }) {
   if (!check) return null
   if (list) return <>{check.reasons.length > 0 && <DayWarning check={{ ...check, status: NOTHING }} />}<CheckList status={check.status} /></>

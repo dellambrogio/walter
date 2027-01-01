@@ -41,11 +41,11 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 **Question in the user's head:** *Is this actually a good idea on this specific day?*
 
-- **Actions:** Opens the hike's **card**, then **Plan this hike** (Where, Day, Travel, Check), and works through the evidence in descending order of deal-breakers:
+- **Actions:** Opens the hike's **card**, then **Plan this hike** (Where, Day, Travel, Go?), and works through the evidence in descending order of deal-breakers:
   1. **Effort & shape:** The figures on the card, and in its Details the **elevation profile** (pointing at it shows the spot on the map).
   2. **Conditions:** **Weather** by day and hour in the plan, plus live **Webcams** and **Viewpoints** on the map, full screen with the closest ones each way.
-  3. **Safety & passability:** The step **Check**: closures, snow, wind, daylight and, in winter, avalanche danger; what isn't known is said. On the map: slopes over 30°, wildlife areas, guardian dogs, avalanche accidents.
-  4. **Logistics:** The step **Travel**: public transport there and back on the day; then, in **Check**, the day by the hour, with the trip on the map.
+  3. **Safety & passability:** The step **Go?**: closures, snow, wind, daylight and, in winter, avalanche danger; what isn't known is said. On the map: slopes over 30°, wildlife areas, guardian dogs, avalanche accidents.
+  4. **Logistics:** The step **Travel**: public transport there and back on the day; then, in **Go?**, the day by the hour, with the trip on the map.
   5. **Spatial sanity check:** The map in **3D**, the **Panorama** (the view from a point, with the peaks' names), and **Flyover** along the route.
 - **Walter's role:** Turn fragmented official data (swisstopo, SchweizMobil, MeteoSwiss, SLF, transport.opendata.ch, OJP) into a single coherent verdict — without hiding the source or pretending uncertainty doesn't exist.
 - **Key friction:** Switching between cards (hike → webcam → closure → back) losing the selected hike, or stale/unreachable live APIs breaking confidence. Every secondary inspection needs a crisp one-click return path and clear loading/error states.
@@ -79,7 +79,7 @@ The journey is rarely linear. Good UX here means moving between **Discover**, **
 
 ## Where the journey still hurts (watch list)
 
-- **Confidence at a glance:** Plan's Check brings the weather, closures, avalanche danger, snow, wind and daylight together, but only once a hike is planned: the card alone says no more than what's closed today.
+- **Confidence at a glance:** Plan's Go? brings the weather, closures, avalanche danger, snow, wind and daylight together, but only once a hike is planned: the card alone says no more than what's closed today.
 - **Cross-device continuity:** Because state is local-first, moving a shortlist from laptop to phone relies on sharing links rather than automatic sync.
 - **In-the-field fallback:** Walter shines during planning and morning checks; poor mountain reception makes offline use high-leverage. A plan can be shared as a picture, a hike of one's own exported as GPX.
 - **First-run discovery:** Power features like the Panorama, Flyover, and full-screen webcams and viewpoints are genuinely differentiating, but easy for a first-time visitor to miss.

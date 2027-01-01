@@ -14,7 +14,7 @@ Walter's rules for what the screen offers and how it behaves, one file per topic
 | [map.md](map.md) | the map: what a tap opens, how what's picked shows, signs, the cantons' bubbles, drawing |
 | [layers.md](layers.md) | Layers, More layers, Legend, and the tab Weather |
 | [card.md](card.md) | the cards: a hike, a ride, a ski trail, a centre, a webcam, a viewpoint, a place, a closure |
-| [plan.md](plan.md) | Plan: Where → Day → Travel → Check, Back and Next, the suggestions |
+| [plan.md](plan.md) | Plan: Where → Day → Travel → Go?, Back and Next, the suggestions |
 | [full-screen.md](full-screen.md) | what covers the window: a webcam, a viewpoint, the Panorama, the Flyover |
 | [my-hikes.md](my-hikes.md) | My Hikes: the list, a hike, drawing, sharing, GPX |
 

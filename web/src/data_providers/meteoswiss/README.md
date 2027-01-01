@@ -93,7 +93,7 @@ and its slopes share a value; the model has more snow than the stations at some 
 
 ## The wind (`wind.ts`)
 
-The mean wind and the peak gusts at 10 m, for Wind in Weather, Plan's Check and the ski trails' gusts
+The mean wind and the peak gusts at 10 m, for Wind in Weather, Plan's Go? and the ski trails' gusts
 filter. ICON-CH1-EPS's control member (ICON-CH2-EPS's after its last hour, to the 5th day): `U_10M`, `V_10M` (m/s, east and north) and `VMAX_10M` (the peak gust over the
 hour before). `data/weather/wind.py` (`just wind`; the deploy's regular run, beside the fog and the snow) converts the
 newest run into the static bundle, `wind/`: per hour 8, 10, 12, 14 and 16 (Swiss time) of each day the run reaches

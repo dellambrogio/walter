@@ -16,7 +16,7 @@ From 721 px on Walter has a column on the left (the logo and the search box, the
 1. With a start station, open a hike, click **Plan this hike**, pick a day.
 2. Click the map where there's nothing.
 3. Click another hike on the map, then its **×**.
-4. In Check, move the map away, click **Show on the map**.
+4. In Go?, move the map away, click **Show on the map**.
 5. In **Where**, click a suggested hike.
 
 **Expected:** 1: the steps are in the column, the hike and its trains on the map. 2: the hike stays, the map doesn't move. 3: the other hike over the plan, then the plan at the same step, with its own

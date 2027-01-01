@@ -6,7 +6,7 @@ behave is in the user-experience skill (`.claude/skills/user-experience/finding.
 ## Suggested in Plan
 
 What Plan's first step, Where, suggests (`web/src/ui/suggest/whereTo.ts`), three at most, whatever the day: weather, snow and closures come with the day, in Plan's Day and
-Check. Only outings of 1 to 6 hours, never a connecting path or what's planned already, in this order:
+Go?. Only outings of 1 to 6 hours, never a connecting path or what's planned already, in this order:
 
 1. The favourites.
 2. Up to 50 km from the start station, in a straight line, the best views first (Panorama, below); then the others, the nearest first. Without a start station the best

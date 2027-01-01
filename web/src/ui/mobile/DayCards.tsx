@@ -82,7 +82,7 @@ const Between = ({ children }: { children: ReactNode }) => <li className="m-betw
 
 const lasts = (t: Trip) => `${formatHours(hoursBetween(t.depart, t.arrive))} · ${changes(t.transfers)}`
 
-/** The way there or back: the connection picked, another one a tap away (its ticket is in Check) */
+/** The way there or back: the connection picked, another one a tap away (its ticket is in Go?) */
 function Ride({ name, way, again, onOpen }: { name: string; way: TripWay; again?: () => void; onOpen: () => void }) { // again: to have public transport after all
   const trip = way.selected
   if (way.none)

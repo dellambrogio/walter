@@ -1,7 +1,7 @@
 // The phone's Plan: where to, the day, the way there and back, and what speaks against it with the day ready to go. Four steps, the same for a hike, ride
 // or ski trail; only the tabs and Back and Next go from one to another, and a hike picked in Where, on to Day. Without a hike yet, only the first two.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { LookButton } from '../suggest/OutingList'
 import { Map as MapIcon, X } from 'lucide-react'
 import { hhmm } from '../../data_providers/sbb/clock'
@@ -28,14 +28,13 @@ import { CountryDays, useCountryWeather } from './CountryWeather'
 import { DayButtons } from './DayButtons'
 import { SwapButton } from './SwapButton'
 import { WayPicture } from './WayPicture'
-import { WayWeather } from './WayWeather'
 import type { SelectedTravel } from '../../selection/useSelectedTravel'
 import { wayPicture, type PlannedWay } from '../../selection/plannedWay'
 import type { PlanStep } from '../../selection/useSelectedHike'
 import { useWayWeather } from './useWayWeather'
 import { notify } from '../notification/notifications'
 
-const STEPS = ['Where', 'Day', 'Travel', 'Check'] as const
+const STEPS = ['Where', 'Day', 'Travel', 'Go?'] as const
 const LAST = STEPS.length - 1
 
 type Props = {
@@ -62,23 +61,26 @@ type Props = {
   good: ReactNode // the suggested hikes
 }
 
-/** Travel and Check are for a hike on a day */
+/** Travel and Go? are for a hike on a day */
 const canOpen = (step: number, { way, day }: Pick<Props, 'way' | 'day'>) => step < 2 || (!!way && !!day)
 
 export function PlanPage(props: Props) {
   const page = useRef<HTMLElement>(null)
+  const shareRef = useRef<(() => void) | null>(null) // the day as Steps has it, for the button at the bottom
   const p = { ...props, step: props.way || props.step < 2 ? props.step : 0 }
   const { step, way } = p
   const key = way?.key
   useLayoutEffect(() => { page.current?.scrollTo(0, 0) }, [step, key]) // not as far down as the step before was
   return (
     <section ref={page} className="m-page m-plan" aria-label="Plan" hidden={!p.shown}>
-      {way ? <Steps key={way.key} {...p} way={way} /> : <NoWay {...p} />}
+      {way ? <Steps key={way.key} {...p} way={way} shareRef={shareRef} /> : <NoWay {...p} />}
       {/* only while it's seen: it loads the hikes' ways. Outside Steps, so that it stays as it is when one is picked */}
       {p.shown && step === 0 && <Where {...p} />}
       <div className="m-foot">
         <button type="button" className="m-second" disabled={step === 0} onClick={() => p.onStep((step - 1) as PlanStep)}>Back</button>
-        <button type="button" className="m-main" disabled={step === LAST || !canOpen(step + 1, p)} onClick={() => p.onStep((step + 1) as PlanStep)}>Next</button>
+        {step === LAST
+          ? <button key="share" type="button" className="m-main" onClick={() => shareRef.current?.()}><ShareIcon />Share the day</button>
+          : <button key="next" type="button" className="m-main" disabled={!canOpen(step + 1, p)} onClick={() => p.onStep((step + 1) as PlanStep)}>Next</button>}
       </div>
     </section>
   )
@@ -177,8 +179,8 @@ const dayWeather = (wx: ReturnType<typeof dayFor>) => (!wx ? 'No forecast for th
 
 const clock = (iso: string) => iso.slice(11, 16)
 
-function Steps(props: Props & { way: PlannedWay }) {
-  const { menu, way, step, travel, onDrop, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, onShow } = props
+function Steps(props: Props & { way: PlannedWay; shareRef: RefObject<(() => void) | null> }) {
+  const { menu, way, step, travel, onDrop, onSwap, day, onDay, weather: hikesWeather, originName, onSettings, daySnow, onTrack, onShow, shareRef } = props
   const noTransit = useNoTransit()
   const { key, name, outing } = way
   const { start, end } = useStopPicks(way.ends ?? NO_ENDS)
@@ -211,6 +213,13 @@ function Steps(props: Props & { way: PlannedWay }) {
       place: sunPlace(plan.stops?.start ?? null, plan.stops?.end ?? null),
     },
   }
+  useEffect(() => {
+    shareRef.current = async () => {
+      const done = await shareLink(`${name} · Walter`, way.link(window.location.href, day || todayIso()), undefined, picture)
+      if (done === 'shared') return
+      notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
+    }
+  })
   // its map, ahead of the tap on Share
   useEffect(() => {
     if (step === LAST) void readyMap(wayPicture(way))
@@ -250,20 +259,14 @@ function Steps(props: Props & { way: PlannedWay }) {
       {step === LAST && (
         <>
           <DayWarning check={check} list />
-          <WayWeather hours={plan ? hours.filter((h) => (h.hour + 1) * 60 > plan.hike.start && h.hour * 60 < plan.hike.end) : []} day={wx?.days[weather?.dates.indexOf(day || todayIso()) ?? -1]} />
-          <Ready plan={plan} picture={picture} way={way} day={day || todayIso()} loading={!!open?.loading} onShow={onShow} />
+          <Ready plan={plan} way={way} loading={!!open?.loading} onShow={onShow} />
         </>
       )}
     </>
   )
 }
 
-function Ready({ plan, picture, way, day, loading, onShow }: { plan: DayPlan | null; picture: SharePicture | null; way: PlannedWay; day: string; loading: boolean; onShow: () => void }) {
-  const share = async () => {
-    const done = await shareLink(`${way.name} · Walter`, way.link(window.location.href, day), undefined, picture)
-    if (done === 'shared') return
-    notify(done === 'copied' ? 'Link copied' : 'Couldn’t copy the link')
-  }
+function Ready({ plan, way, loading, onShow }: { plan: DayPlan | null; way: PlannedWay; loading: boolean; onShow: () => void }) {
   const onTrail = !!way.outing.name // named after itself, not from where to where
   const rows: { at: string; what: string; more?: string; kind: 'ride' | 'hike' | 'wait' }[] = plan
     ? [
@@ -283,7 +286,6 @@ function Ready({ plan, picture, way, day, loading, onShow }: { plan: DayPlan | n
       ) : <p className="muted" role="status">{loading ? 'Asking the timetable…' : 'No times yet: pick a connection in Travel.'}</p>}
       <DayButtons plan={plan}>
         <button type="button" className="m-second" onClick={onShow}><MapIcon size={18} aria-hidden="true" />Show on the map</button>
-        <button type="button" className="m-main" onClick={share}><ShareIcon />Share the day</button>
       </DayButtons>
     </>
   )

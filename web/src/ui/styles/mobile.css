@@ -310,6 +310,7 @@
 .m-plan-top:has(.m-swap) h2 { flex: 0 1 auto; }
 .m-plan > .m-travel:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
 .m-plan .m-foot { position: sticky; z-index: 2; bottom: -24px; margin-top: auto; margin-bottom: -24px; padding: 12px 0; background: var(--surface); } /* always in view */
+.m-plan .m-foot .m-main { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .m-plan .m-foot button:disabled { opacity: 0.45; }
 .m-lists { display: flex; gap: 10px; margin: 4px 0 14px; }
 .m-lists > button { flex: 1; }
@@ -325,12 +326,6 @@
 @media (max-width: 720px) {
   .m-plan .suggest-warning { padding: 12px 14px; font-size: 15px; border-radius: 16px; }
 }
-/* Check: the weather in figures */
-.m-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 0; }
-.m-figures > div { padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; }
-.m-figures dt { font-size: 14px; color: var(--fg-2); }
-.m-figures dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
-.m-figures small { display: block; font-size: 13px; font-weight: 400; color: var(--fg-2); }
 /* Travel: the day as cards */
 .m-outing { margin-top: 12px; }
 :is(.panel, .m-card) .m-outing { margin-top: 24px; }
@@ -405,10 +400,9 @@
 .m-timeline li::before { content: ''; position: absolute; top: 5px; left: 55px; width: 11px; height: 11px; border-radius: 50%; background: var(--main); }
 .m-timeline li:not(:last-child)::after { content: ''; position: absolute; top: 16px; bottom: -5px; left: 60px; width: 2px; background: var(--border); }
 .m-timeline li.hike::after { background: var(--main); }
-/* Check: what to do with the day, two beside each other, Share the widest */
+/* Go?: what to do with the day, two beside each other */
 .m-ready { gap: 10px; }
 :is(.m-shell, .m-outing) .m-ready :is(.m-second, .calendar-button > *) { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 6px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); }
-.m-shell .m-ready > .m-main { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; font-size: 16px; }
 .m-first .m-foot { padding: 0 18px 16px; }
 .m-first :is(.m-main, .m-second) { font-weight: 700; border-radius: 24px; }
 .m-first .m-main { color: #fff; border: none; background: var(--main); }

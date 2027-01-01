@@ -8,7 +8,7 @@ import { fetchMyHike } from '../storage/myHikes'
 import type { Suggests } from '../ui/suggest/outing'
 import { drawnWay, hikeWay, rideWay, trailWay, type PlannedWay } from './plannedWay'
 
-/** Where, Day, Travel, Check */
+/** Where, Day, Travel, Go? */
 export type PlanStep = 0 | 1 | 2 | 3
 type Of = Suggests | 'mine'
 /** of: what it is, mine: one of My Hikes; where: the activity's list it was planned in, whose Plan it is */

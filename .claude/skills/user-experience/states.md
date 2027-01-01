@@ -22,7 +22,7 @@ What the screen says while it waits, when there's nothing, and when something ca
 
 - **What the visitor can't do without says so**, plainly, with **Try again** where that helps: the hikes, a card, the timetable, a webcam's picture.
 - **What's extra just isn't there**: a place's photos, a hike's text, the 3D picture (the flat map stays). No error, no empty frame.
-- **An error is never taken for "none"**: a service too busy to answer isn't "no photos", and Check says "not checked", never fine.
+- **An error is never taken for "none"**: a service too busy to answer isn't "no photos", and Go? says "not checked", never fine.
 - **The app itself failing** shows "Something went wrong" (`shared/CrashScreen.tsx`): Reload, or Start from the map.
 - **Storage blocked** (private browsing): the choice just isn't remembered; nothing breaks.
 

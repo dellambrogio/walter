@@ -1,5 +1,5 @@
 // The picture Share sends with a link, the same for a hike, a ride, a ski trail and Plan's day: its name, it on the map, its figures
-// and its profile. Plan's has the day too: what its Check warns of, its summary card with the day at a glance (ui/mobile/DayStrip)
+// and its profile. Plan's has the day too: what its Go? warns of, its summary card with the day at a glance (ui/mobile/DayStrip)
 // and the connections there and back. In the app's own colours, light or dark as it's shown
 
 import { symbolIcon, temp } from '../data_providers/meteoswiss/weather'

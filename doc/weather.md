@@ -85,7 +85,7 @@ The symbol (sunny, partly sunny, cloudy, rain, snow) is our own, from MeteoSwiss
 | Where | What it uses | Code (`web/src/`) |
 |---|---|---|
 | **Plan**, the days | each day at the hike; without a hike, a small map of Switzerland for each | `ui/mobile/DayButtons.tsx`, `DayCards.tsx`, `CountryWeather.tsx` |
-| **Plan**, the overview and Check | the hours from the hike's start to its end | `ui/mobile/DayStrip.tsx`, `WayWeather.tsx`, `ui/route/dayCheck.ts` |
+| **Plan**, the overview and Go? | the hours from the hike's start to its end | `ui/mobile/DayStrip.tsx`, `ui/route/dayCheck.ts` |
 | **Conditions → Weather** | the symbols: the day's, or the model's at the hour picked | `layers/weather.ts`, `ui/map/useCloudsSky.ts` |
 | **Clouds** | ICON: clouds, rain, snowfall, storms | `layers/clouds.ts` |
 | **Fog** | ICON: ground below the fog's top is in the fog | `layers/fog.ts`, `fogSea.ts` |
@@ -118,6 +118,6 @@ connection you pick.
 - Tests: `data/weather/tests/` for the scripts, `*.test.ts` beside the app's files.
 - The number of hour files (127) is set in both `forecast.py` and `hours.ts`: change them together.
 - `daily.json` has two makers, `forecast.py` and `digest` in `source.ts`: they must give the same form.
-- Test cases by hand: `qa/testcases/02-hike-card-and-plan.md`, SP-33 (Check) and SP-34 (the day over the steps).
+- Test cases by hand: `qa/testcases/02-hike-card-and-plan.md`, SP-34 (the day over the steps).
 
 Source: MeteoSwiss. The ICON models are CC BY; see [data-providers.md](data-providers.md) for every source's terms.
