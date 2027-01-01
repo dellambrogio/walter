@@ -63,7 +63,7 @@ it('the short sheet: the same four first, then the activity’s own, none of the
 })
 
 it('the activity’s routes: a switch named after them, and hidden only the routes go', () => {
-  expect(['hiking', 'winter-hiking', 'cycling', 'xcski'].map((id) => routesName(BUILT_IN.find((a) => a.id === id)!))).toEqual(['Hiking routes', 'Winter hiking and snowshoe trails', 'Cycling routes', 'Ski trails'])
+  expect(['hiking', 'winter-hiking', 'cycling', 'xcski'].map((id) => routesName(BUILT_IN.find((a) => a.id === id)!))).toEqual(['Hiking routes', 'Winter hiking and snowshoe trails', 'Cycling routes', 'Cross-country skiing trails'])
   expect(withoutRoutes(['trails', 'cycling', 'mtb', 'rideclosures', 'xcski', 'stops', 'my-hikes'])).toEqual(['trails', 'rideclosures', 'stops', 'my-hikes']) // the closures have a switch of their own
 })
 

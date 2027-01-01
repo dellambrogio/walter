@@ -177,7 +177,7 @@ the ones around it give way. 3: every sign shows, also where two touch.
 ### DL-46 The activity's routes, hidden
 1. In Hiking, **Layers** → **More layers** → Activity details: switch off **Hiking routes**.
 2. Open Legend, then **Hikes**, and pick a hike.
-3. Reload, then change the activity to Winter hiking, Cycling and Cross-country skiing and do the same with **Winter hiking and snowshoe trails**, **Cycling routes** and **Ski trails**.
+3. Reload, then change the activity to Winter hiking, Cycling and Cross-country skiing and do the same with **Winter hiking and snowshoe trails**, **Cycling routes** and **Cross-country skiing trails**.
 4. In Hiking, go back to the short sheet, then switch **Hiking routes** on again in More layers.
 
 **Expected:** 1: the routes, their numbers and the favourites' outlines go from the map; the other layers stay. 2: no hikes in the Legend; the list is as before, and the picked hike is drawn. 3: still off in Hiking after the reload, on at first in each other activity. 4: the short sheet has no tile for the routes; they're back.

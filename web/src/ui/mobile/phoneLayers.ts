@@ -63,7 +63,7 @@ export const drawnOnPhone = <T extends string>(overlays: T[]): T[] => overlays.f
 export const withoutRoutes = (overlays: readonly string[]): string[] => overlays.filter((o) => !(SPORT_ROUTES as readonly string[]).includes(o))
 
 /** What the switch for the activity's own routes is called, in Activity details */
-const ROUTE_NAMES: Record<string, string> = { hiking: 'Hiking routes', 'winter-hiking': 'Winter hiking and snowshoe trails', cycling: 'Cycling routes', xcski: 'Ski trails' }
+const ROUTE_NAMES: Record<string, string> = { hiking: 'Hiking routes', 'winter-hiking': 'Winter hiking and snowshoe trails', cycling: 'Cycling routes', xcski: 'Cross-country skiing trails' }
 export const routesName = (activity: Activity): string => ROUTE_NAMES[activity.id] ?? 'Routes'
 
 const BASE_NAMES = { light: 'Light', winter: 'Winter', aerial: 'Satellite', color: 'National map', 'color-winter': 'National map' }
