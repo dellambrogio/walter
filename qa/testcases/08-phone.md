@@ -21,7 +21,7 @@ Regression: on a real phone the first tap on a result, with the keyboard up, onl
 2. Press the phone's Back.
 3. Tap the same hike again, then the tab **Explore**; close its card.
 
-**Expected:** 1: one tap opens its plan, at Day, the keyboard gone. 2: back to the list, where it was. 3: the plan again; the map with the hike above its card (time, length, up and down, **Back to the plan**); then the list.
+**Expected:** 1: one tap opens its plan, at Day, the keyboard gone. 2: back to the list, where it was. 3: the plan again; the map with the hike above its card (time, length, up and down, **Plan this hike**); then the list.
 
 ### PH-04 Pick on the map
 1. Tap a hike's line.

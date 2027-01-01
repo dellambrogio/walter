@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type * as maplibregl from 'maplibre-gl'
 import { fetchMyHikes, fetchMyHike, setMyHikeDone, type MyHikeCollection, type MyHike } from '../storage/myHikes'
 import { windDay } from '../data_providers/meteoswiss/api'
@@ -311,10 +311,19 @@ function App() {
     if (FEATURES.myHikes && !myHikes) reloadMyHikes()
   }, [myHikes, reloadMyHikes])
 
+  // A card closed (×, its handle, Escape, Back) deselects its hike, the day kept; closed where the card can't be seen (in Plan, in Weather), or by
+  // something else opened over it, it stays selected
+  const cardShown = useRef(false)
+  const onCardShown = useCallback((shown: boolean) => { cardShown.current = shown }, [])
+  const { deselect } = planned
+  const cardClosed = useCallback(() => {
+    if (cardShown.current) deselect()
+  }, [deselect])
   const closePanel = useCallback(() => {
     setSelected(null)
     closeTrail()
-  }, [closeTrail])
+    cardClosed()
+  }, [closeTrail, cardClosed])
   const previewHike = useMemo(() => (preview?.key.startsWith('hike:') && draft ? { name: draft.name, waypoints: draft.waypoints } : null), [preview, draft])
   const allFavourites = useFavourites()
   const allDone = useDone()
@@ -403,12 +412,15 @@ function App() {
     }
   }
 
+  /** The selected one opened again is the way round it was; another goes its usual way */
+  const selectedWay = planned.way
+  const backOf = useCallback((id: string) => selectedWay?.id === id && selectedWay.back, [selectedWay])
   // Clicking the map doesn't move it; navigating from the panel or the list does
   // A click on the map leaves the view alone, except on a phone (either way up), where the route panel covers much of it
   const selectFromMap = useCallback(
     (id: string | null) => {
       if (!id && foldCard()) return // nothing there: a whole card on a phone comes small first
-      setSelected(id ? { id, fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null)
+      setSelected(id ? { id, back: backOf(id), fly: matchMedia('(max-width: 720px), (max-height: 500px)').matches } : null)
       setRouteShown(null)
       setWebcam(null)
       setPlace(null)
@@ -416,7 +428,7 @@ function App() {
       setCentreId(null)
       closeTrail()
     },
-    [closeTrail],
+    [closeTrail, backOf],
   )
   // The mini dock's Panorama (a trail open, in Navigation): pick a point; again, it closes
   const togglePanorama = canPanorama && allowed.panorama ? () => (panorama.active ? panorama.stop() : panorama.start()) : undefined
@@ -535,17 +547,24 @@ function App() {
     if (openedRoute && openedRide) return rideWay(openedRoute, openedRide, rideStage, rideBack)
     return currentError || trails.error || rides.error ? null : undefined
   }, [draft, mine, current, trails.trail, openedRoute, openedRide, rideStage, rideBack, currentError, trails.error, rides.error])
-  const { way: plannedWay, step: plannedStep, select: selectHike } = planned
-  const outdated = !!mine && !dirty && plannedWay?.key === mine.key && plannedWay !== mine
-  useEffect(() => {
-    if (outdated) selectHike(mine, plannedStep)
-  }, [outdated, mine, plannedStep, selectHike])
+  // What's opened is selected, as soon as it's loaded, in place of the one before. A hike being drawn, or with changes not saved, isn't yet, and one
+  // that couldn't be loaded leaves things as they are; a route of several days can't be selected, only a stage of it
+  const selectOpen = useEffectEvent(() => {
+    if (openWay === undefined || (draft && (!mine || dirty))) return
+    if (openWay === null) {
+      if (openId && !currentError && !trails.error && !rides.error) planned.deselect()
+    } else if (openWay.mine ? planned.way !== openWay : planned.way?.key !== openWay.key) planned.select(openWay, suggests ?? 'hikes')
+  })
+  useEffect(() => selectOpen(), [openWay, dirty])
   // The card of the ride, ski trail or one of My Hikes open (also while it's drawn): the shell shows it, as it leads to its Plan
-  const lineCard = draft ? (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
+  const closeCard = () => {
+    closeTrail()
+    cardClosed()
+  }
+  const lineCard = draft ? (onPlan: (way: PlannedWay) => void) => (
     <MyHikesPanel
       draft={draft}
       way={mine}
-      planned={plannedKey}
       onPlan={onPlan}
       editing={editing}
       name={draftName}
@@ -577,16 +596,16 @@ function App() {
       done={draftDone}
       onDone={(on) => draft.id !== null && void setMyHikeDone(draft.id, on).then(reloadMyHikes)}
       onDelete={deleteDraft}
-      onClose={leaveDraft}
+      onClose={() => leaveDraft() && cardClosed()}
       onProfilePoint={setProfilePoint}
       onPreview={canPreview && draft.id !== null && !editing && draftRoute ? () => startPreview(hikeRoute(draft.id!, draftRoute)) : undefined}
       dock={mode === 'navigation'}
     />
-  ) : !lineId ? null : (onPlan: (way: PlannedWay) => void, plannedKey: string | null) => (
+  ) : !lineId ? null : (onPlan: (way: PlannedWay) => void) => (
     <>
       {rideId && (
         <RidePanel id={rides.route!} stage={rides.stage} back={rides.back} onSwap={rides.turn} day={day || todayIso()}
-          favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} onRide={rides.swap} onStage={rides.goTo} onClose={closeRide} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} planned={plannedKey} onPlan={onPlan} dock={mode === 'navigation'} />
+          favourites={favouriteRides} onFavourite={setFavourite} done={doneRides} onDone={setDone} ride={rides.ride} error={rides.error} here={rides.here} onRide={rides.swap} onStage={rides.goTo} onClose={closeCard} onProfilePoint={setProfilePoint} onPreview={canPreview && rideFlown ? () => startPreview(rideFlown) : undefined} onPlan={onPlan} dock={mode === 'navigation'} />
       )}
       {trailId && (
         <Suspense fallback={null}>
@@ -595,12 +614,11 @@ function App() {
           trail={trails.trail}
           loading={trails.loading}
           error={trails.error}
-          onClose={closeTrail}
+          onClose={closeCard}
           onProfilePoint={setProfilePoint}
           onPreview={canPreview && trails.trail?.geometry.type === 'LineString' ? () => trails.trail && startPreview(trailRoute(trails.trail)) : undefined}
           panoramaOpen={panorama.active}
           onPanorama={togglePanorama}
-          planned={plannedKey}
           onPlan={onPlan}
           dock={mode === 'navigation'}
         />
@@ -609,14 +627,14 @@ function App() {
     </>
   )
   const pickSuggestion = (picked: Outing, back = false) => {
-    if (suggests === 'hikes') return selectAndFly(picked.id, back)
+    if (suggests === 'hikes') return selectAndFly(picked.id, planned.way?.id === picked.id ? planned.way.back : back)
     if (!leaveDraft()) return false
     if (suggests === 'trails') trails.open(picked.id, true)
     else openRide(picked.id, picked.bbox)
     return true
   }
   const openRide = (id: string, bbox?: Outing['bbox']) => {
-    rides.openId(id)
+    rides.openId(id, backOf(id))
     if (bbox) setFocus(bbox)
   }
   // A weather camera takes the stage panel's place
@@ -671,10 +689,11 @@ function App() {
   }, [])
   const closeClosure = useCallback(() => setClosure(null), [])
   const close = useCallback(() => {
+    if (openId) cardClosed()
     setSelected(null)
     setRouteShown(null)
     closeTrail()
-  }, [closeTrail])
+  }, [closeTrail, cardClosed, openId])
 
   const setMap = useCallback((m: maplibregl.Map) => {
     map.current = m
@@ -867,6 +886,7 @@ function App() {
           openKey={openRouteKey}
           openWay={openWay}
           lineCard={lineCard}
+          onCardShown={onCardShown}
           onHover={setHovered}
           mapPicks={mapPicks}
           openId={openId}

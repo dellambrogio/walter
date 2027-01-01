@@ -20,7 +20,7 @@ The map is `map/MapView.tsx`; each layer's hover and tap are in its own module i
 
 - It stands out: outlined, its whole route as a halo, its start and end marked; the other hikes and the trails step back.
 - **The map is moved to show it clear of the card**: above it on a phone, beside the column in a wide window. A card sets its height in `--sheet-peek` for that.
-- **The selected hike, Plan's, is on the map in every tab**, outlined too, also when its layer is off or the filters leave it out; with another one open it steps back with the rest. A tap on it opens its card. A tap on another only opens that one's card: **Plan this hike** is what selects it, or the tab Plan when [nothing is planned](plan.md). The map isn't moved for it.
+- **The selected hike, Plan's, is on the map in every tab**, outlined too, also when its layer is off or the filters leave it out. A tap on it opens its card. A tap on another selects that one in its place ([Plan](plan.md)). The map isn't moved for it.
 - What a card points at shows on the map: the profile's spot, a stop, the trains.
 - The webcam, viewpoint or place open in its card always shows its sign (`layers/openSign.ts`).
 

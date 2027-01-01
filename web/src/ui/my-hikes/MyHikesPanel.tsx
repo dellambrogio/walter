@@ -37,7 +37,6 @@ type Props = {
   dirty: boolean // changed since opened or saved
   saving: boolean
   way: PlannedWay | null // the same to plan, once it has its line; null while it's drawn
-  planned: string | null // the key of what's being planned
   onPlan: (way: PlannedWay) => void
   onConnections: (stops: EndStops | null) => void // the stops, for the map
   onAddStop: (end: 'start' | 'end', stop: LonLat) => void // while drawing: the hike from its stop, or to it
@@ -101,7 +100,7 @@ function Looked(p: Props) {
         line={<><span className="swatch" style={{ background: MY_HIKES_COLOR }} /> My Hikes</>}
         says={<><p className="m-empty" role="status">{p.error ?? 'Loading…'}</p>{p.error && <div className="m-grid">{edit}{remove}</div>}</>}
         facts={route && way ? factsOf(route) : []}
-        main={way ? { label: p.planned === way.key ? 'Back to the plan' : 'Plan this hike', onClick: () => p.onPlan(way) } : undefined}
+        main={way ? { label: 'Plan this hike', onClick: () => p.onPlan(way) } : undefined}
         buttons={(open) => figures && route && way && (
           <>
             {edit}

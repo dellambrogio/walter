@@ -6,6 +6,9 @@ About; a new version that changes what this browser keeps also brings a store mi
 
 ## Unreleased
 
+- **One selected hike:** the hike, ride or ski trail you tap is the one in **Plan**, in every tab. Until now Plan kept the one before, until **Plan this hike**. Closing its card deselects it.
+- **Your trains are remembered:** go back to a hike you looked at before, on the same day, and the connections you picked are there again.
+
 ## 1.7.0 (1 Jan 2027)
 
 - **A clearer name in Cross-country skiing:** the routes' switch in **More layers**, **Activity details** is **Cross-country skiing trails** (Ski trails until now).

@@ -64,13 +64,14 @@ export function TripPlanner({ travel, planKey, stopsKey = '', hike, color, fetch
   const [attempt, setAttempt] = useState(0) // Try again asks once more
   // The lunch break from the settings, unless another one is picked here for this plan
   const defaultLunch = useSyncExternalStore(onLunchChange, loadLunch)
-  const { travel: choice, lunch: pickedLunch, selectTravel: setChoice, selectLunch } = travel
+  const { travels, lunches, selectTravel: setChoice, selectLunch } = travel
+  const pickedLunch = lunches.find((l) => l.plan === planKey)
   const noTransit = useNoTransit() // the settings', unless picked here for this plan and day
-  const lunch = pickedLunch?.plan === planKey && pickedLunch.usual === defaultLunch ? pickedLunch.minutes : defaultLunch
+  const lunch = pickedLunch?.usual === defaultLunch ? pickedLunch.minutes : defaultLunch
 
-  // Picked for this hike and day: moving on to another one starts from the defaults again
+  // Picked for this hike and day: another one has its own, or the defaults
   const scope = travelScope(planKey, day, stopsKey, originName)
-  const picked: Travel = choice?.for === scope ? choice : { for: scope }
+  const picked: Travel = travels.find((t) => t.for === scope) ?? { for: scope }
   const key = `${scope}/${lunch}/${picked.backAfter ?? ''}`
   useEffect(() => {
     if (!originName) return

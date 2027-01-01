@@ -21,7 +21,6 @@ import { levelColor, levelLabel, WINTER } from '../shared/levels'
 type Props = {
   stage: StageDetail | null // null while loading
   error: string | null
-  planned: boolean // it's the one being planned
   onPlan: () => void
   saved: boolean
   onSave: (on: boolean) => void
@@ -33,7 +32,7 @@ type Props = {
   onClose: () => void
 }
 
-export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, onDone, onSwap, onFlyover, onClose, onProfilePoint }: Props) {
+export function HikeCard({ stage, error, onPlan, saved, onSave, done, onDone, onSwap, onFlyover, onClose, onProfilePoint }: Props) {
   const loop = !!stage && stage.from_name === stage.to_name
   const title = stage && (loop ? stage.route.name : `${stage.from_name} → ${stage.to_name}`)
   const type = stage && WINTER.includes(stage.route.level) ? levelLabel(stage.route.level) : null
@@ -43,7 +42,7 @@ export function HikeCard({ stage, error, planned, onPlan, saved, onSave, done, o
       says={<p className="m-empty" role="status">{error ? `The hike couldn’t be loaded (${error}).` : 'Loading…'}</p>}
       beside={stage && <SwapButton stage={stage} onSwap={onSwap} />}
       facts={stage ? [['walking', formatHours(stage.time_h)], ['long', `${stage.km} km`], ['up', `${stage.ascent.toLocaleString('de-CH')} m`], ['down', `${stage.descent.toLocaleString('de-CH')} m`]] : []}
-      main={{ label: planned ? 'Back to the plan' : 'Plan this hike', onClick: onPlan }}
+      main={{ label: 'Plan this hike', onClick: onPlan }}
       buttons={(open) => stage && (
         <>
           {onFlyover && <button type="button" className="m-second" onClick={onFlyover}><FlyoverIcon key={stage.id} />Fly along it</button>}

@@ -22,7 +22,6 @@ type Props = {
   onPreview?: () => void // Fly along it; no button without it
   panoramaOpen?: boolean
   onPanorama?: () => void // the Panorama, from a point picked on the map; no button without it
-  planned: string | null // the key of what's being planned
   onPlan: (way: PlannedWay) => void
   dock: boolean // it shows: Navigation only
 }
@@ -30,7 +29,7 @@ type Props = {
 const metres = (m: number) => `${m.toLocaleString('de-CH')} m`
 
 /** A ski trail or sledge run, in a hike's card: its figures; whole, its status and profile. No weather nor trains: those are the Plan's matter */
-export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onPreview, panoramaOpen = false, onPanorama, planned, onPlan, dock }: Props) {
+export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onPreview, panoramaOpen = false, onPanorama, onPlan, dock }: Props) {
   const what = trail?.kind === 'sledge' ? 'sledge run' : 'ski trail'
   const kind = trail && [KIND_LABEL[trail.kind], trail.shape === 'loop' ? 'a loop' : trail.shape === 'network' ? 'a network of trails' : trail.operator].filter(Boolean).join(' · ')
   return (
@@ -39,7 +38,7 @@ export function TrailPanel({ trail, loading, error, onClose, onProfilePoint, onP
         line={trail && <><span className="swatch" style={{ background: TRAIL_COLOR[trail.kind] }} /> {kind}</>}
         says={(error || loading) && <p className="m-empty" role="status">{error ? `The trail couldn’t be loaded (${error}).` : 'Loading…'}</p>}
         facts={trail ? facts(trail) : []}
-        main={trail ? { label: planned === `trail:${trail.id}` ? 'Back to the plan' : `Plan this ${what}`, onClick: () => onPlan(trailWay(trail)) } : undefined}
+        main={trail ? { label: `Plan this ${what}`, onClick: () => onPlan(trailWay(trail)) } : undefined}
         buttons={(open) => trail && (
           <>
             <Share key={trail.id} what={what} url={() => siteLink(window.location.href)}

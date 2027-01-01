@@ -37,7 +37,6 @@ type Props = {
   onClose: () => void
   onProfilePoint: (point: LonLat | null) => void // the spot hovered in the elevation profile, for the map
   onPreview?: () => void // fly along it; no button without it
-  planned: string | null // the key of what's being planned
   onPlan: (way: PlannedWay) => void
   dock: boolean // it shows: Navigation only
 }
@@ -47,7 +46,7 @@ const about = (kind: RideKind, facts: RideFacts) => `~${formatHours(rideHours(ki
 
 /** One of SchweizMobil's cycling, mountain bike or skating routes, or a stage of it, in a hike's card: its figures; whole, what's closed, the
  *  whole route's stages, each opening in its place, its profile, what it runs on and how busy its roads are. No weather nor trains: those are the Plan's matter */
-export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourite, done, onDone, ride, error, here, onRide, onStage, onClose, onProfilePoint, onPreview, planned, onPlan, dock }: Props) {
+export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourite, done, onDone, ride, error, here, onRide, onStage, onClose, onProfilePoint, onPreview, onPlan, dock }: Props) {
   const { kind, number } = rideOf(id)!
   const closures = useRideClosures(kind, stage ?? ride, day)
   const part = stage ?? ride // what the card is about
@@ -87,7 +86,7 @@ export function RidePanel({ id, stage, back, onSwap, day, favourites, onFavourit
           ['long', `${part.km} km`], ['up', metres(part.ascent)], ['down', metres(part.descent)],
         ] : []}
         note={<RideClosuresLine closures={closures} />}
-        main={stages && !stage ? { label: `See the ${stages.length} stages` } : way ? { label: planned === way.key ? 'Back to the plan' : 'Plan this ride', onClick: () => onPlan(way) } : undefined}
+        main={stages && !stage ? { label: `See the ${stages.length} stages` } : way ? { label: 'Plan this ride', onClick: () => onPlan(way) } : undefined}
         buttons={(open) => part && (
           <>
             {onPreview && <button type="button" className="m-second" onClick={onPreview}><FlyoverIcon key={own} />Fly along it</button>}

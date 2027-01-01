@@ -1,4 +1,4 @@
-// The selected hike, ride or ski trail, which Plan plans, and the step it's at: one at a time, kept in this browser, as a phone reloads a page left for a while
+// The selected hike, ride or ski trail, the same in every tab, and the step its Plan is at: one at a time, kept in this browser, as a phone reloads a page left for a while
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchRide, fetchTrail } from '../data_providers/openstreetmap/api'
@@ -81,12 +81,14 @@ export function useSelectedHike(kept: Kept | null, day: string) {
       // storage blocked: the plan lasts for the visit
     }
   }, [loading, way, where, step, day])
-  const select = useCallback((next: PlannedWay, at: PlanStep = 1, list?: Suggests) => {
+  const id = way?.id ?? (loading ? kept?.id : null)
+  /** In place of the one before: its Plan starts at Day. The same one again (also the other way round) stays at its step */
+  const select = useCallback((next: PlannedWay, list?: Suggests) => {
     setWay(next)
     if (list) setWhere(list)
-    setStep(at)
-  }, [])
-  /** None any more: back to where to go */
+    if (next.id !== id) setStep(1)
+  }, [id])
+  /** None any more: its Plan is back to where to go */
   const deselect = useCallback(() => {
     dropped.current = true
     setWay(null)

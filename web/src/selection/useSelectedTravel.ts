@@ -10,10 +10,13 @@ import type { Trip } from '../data_providers/sbb/api'
 export type Travel = { for: string; none?: boolean; start?: number; out?: Trip; back?: Trip; backAfter?: string }
 /** plan: the hike it's for, whatever the day; usual: the settings' break when it was picked, as another one there counts again */
 export type PlanLunch = { plan: string; usual: number; minutes: number }
-type Kept = { travel: Travel | null; lunch: PlanLunch | null }
+/** The last ones picked, the newest first: a hike selected again on the same day has its own again */
+export type Kept = { travels: Travel[]; lunches: PlanLunch[] }
 
 const KEY = 'walter.mobile.travel'
-const NONE: Kept = { travel: null, lunch: null }
+const NONE: Kept = { travels: [], lunches: [] }
+/** So many are kept: each has its trains' whole way in it */
+const MANY = 12
 
 export const travelScope = (planKey: string, day: string, stops: string, origin: string | null) => [planKey, day, stops, origin ?? ''].join('/')
 
@@ -22,16 +25,28 @@ const isTrip = (t: unknown): t is Trip => {
   return !!trip && typeof trip.depart === 'string' && typeof trip.arrive === 'string' && typeof trip.transfers === 'number' && Array.isArray(trip.legs)
 }
 
-/** What was kept; nothing that's broken */
+const isTravel = (t: unknown): t is Travel => {
+  const travel = t as Partial<Travel> | null
+  return !!travel && typeof travel.for === 'string' && (travel.out === undefined || isTrip(travel.out)) && (travel.back === undefined || isTrip(travel.back))
+}
+const isLunch = (l: unknown): l is PlanLunch => {
+  const lunch = l as Partial<PlanLunch> | null
+  return !!lunch && typeof lunch.plan === 'string' && typeof lunch.usual === 'number' && typeof lunch.minutes === 'number'
+}
+const list = (several: unknown, one: unknown): unknown[] => (Array.isArray(several) ? several : [one])
+
+/** What was kept; nothing that's broken. travel, lunch: from before there were several */
 export function readTravel(raw: string | null): Kept {
   try {
-    const { travel: t, lunch: l } = (JSON.parse(raw ?? 'null') ?? {}) as Partial<Kept>
-    const travel = t && typeof t.for === 'string' && (t.out === undefined || isTrip(t.out)) && (t.back === undefined || isTrip(t.back)) ? t : null
-    return { travel, lunch: l && typeof l.plan === 'string' && typeof l.usual === 'number' && typeof l.minutes === 'number' ? l : null }
+    const k = (JSON.parse(raw ?? 'null') ?? {}) as Record<'travels' | 'travel' | 'lunches' | 'lunch', unknown>
+    return { travels: list(k.travels, k.travel).filter(isTravel), lunches: list(k.lunches, k.lunch).filter(isLunch) }
   } catch {
     return NONE
   }
 }
+
+export const withTravel = (kept: Kept, travel: Travel): Kept => ({ ...kept, travels: [travel, ...kept.travels.filter((t) => t.for !== travel.for)].slice(0, MANY) })
+export const withLunch = (kept: Kept, lunch: PlanLunch): Kept => ({ ...kept, lunches: [lunch, ...kept.lunches.filter((l) => l.plan !== lunch.plan)].slice(0, MANY) })
 
 function load(): Kept {
   try {
@@ -45,16 +60,15 @@ export function useSelectedTravel() {
   const [kept, setKept] = useState(load)
   useEffect(() => {
     try {
-      if (kept.travel || kept.lunch) localStorage.setItem(KEY, JSON.stringify(kept))
+      if (kept.travels.length || kept.lunches.length) localStorage.setItem(KEY, JSON.stringify(kept))
       else localStorage.removeItem(KEY)
     } catch {
       // storage blocked: it lasts for the visit
     }
   }, [kept])
-  const selectTravel = useCallback((travel: Travel) => setKept((k) => ({ ...k, travel })), [])
-  const selectLunch = useCallback((lunch: PlanLunch) => setKept((k) => ({ ...k, lunch })), [])
-  const clear = useCallback(() => setKept(NONE), [])
-  return { ...kept, selectTravel, selectLunch, clear }
+  const selectTravel = useCallback((travel: Travel) => setKept((k) => withTravel(k, travel)), [])
+  const selectLunch = useCallback((lunch: PlanLunch) => setKept((k) => withLunch(k, lunch)), [])
+  return { ...kept, selectTravel, selectLunch }
 }
 export type SelectedTravel = ReturnType<typeof useSelectedTravel>
 

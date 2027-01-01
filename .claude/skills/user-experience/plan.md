@@ -8,13 +8,13 @@ The third tab: one day out, from the weather to the train home (`mobile/PlanPage
 - **Back and Next are always in view**, at the bottom of every step, in the same place; grey where there's nothing to go to. Always these two words, but in Go?, the last step, **Share the day** is in Next's place.
 - Where and Day can always be opened; Travel and Go? once there's a hike and a day.
 
-**The tab Plan, with nothing planned and a hike open** (also one only marked on the map in Weather), plans that one and opens Day. With another planned already, that one stays: only **Plan this hike** takes its place.
+**There is one selected hike, the same in every tab**: one tapped anywhere (the map, a list, Where, also in Weather) is selected as soon as it's loaded, in place of the one before, and Plan is that one's. **Plan this hike** only opens Plan. One being drawn is selected once it's saved; a route of several days can't be, only a stage of it, and opening one deselects.
 
-A hike is planned from **Plan this hike** on a card, or picked in Where or in [the list of Hikes](finding.md), which opens Day. Picked there again, what's planned is at the step it was.
+Another hike's Plan starts at Day. The same one selected again is at the step, and the way round, it was.
 
 ## The steps
 
-- **At the top of every step**, once there's a hike: its name, on one line, cut with … if it's long, **×** at its right, which takes it out of the plan (back to Where, its travel gone too, the day kept), and the overview, **at most a third of the screen**, the picture taking what the rest leaves: **a picture of it, in 3D or flat** (the lists' small button **2D** / **3D** on it, once there are both), the day ("No day yet" before), when it starts and ends, its figures, and with the connections the weather and the light by the hour as a bar, **in the colour of the weather over it** (yellow only for sun; cloud grey, rain blue, snow pale blue; plain without a forecast; dark by night), the same in the shared picture. **Nothing twice**: that day's weather in a line only while there's none by the hour; the station, sunrise and sunset aren't in it.
+- **At the top of every step**, once there's a hike: its name, on one line, cut with … if it's long, **×** at its right, which takes it out of the plan (back to Where, the day kept), and the overview, **at most a third of the screen**, the picture taking what the rest leaves: **a picture of it, in 3D or flat** (the lists' small button **2D** / **3D** on it, once there are both), the day ("No day yet" before), when it starts and ends, its figures, and with the connections the weather and the light by the hour as a bar, **in the colour of the weather over it** (yellow only for sun; cloud grey, rain blue, snow pale blue; plain without a forecast; dark by night), the same in the shared picture. **Nothing twice**: that day's weather in a line only while there's none by the hour; the station, sunrise and sunset aren't in it.
 - **Where**: **three suggestions** by what they are, **never by the day**, which is the next step: the favourites first, then near the start station with the best views, those likely under snow at this time of the year last (`suggest/whereTo.ts`; doc/scores.md), in [Hikes' own list](finding.md). No weather and no warning there, and never the one that's planned already.
   Over them **All hikes** and **Favourites**, to the list. One picked takes the place of what was planned.
 - **Day**: **none is ever picked for you**, and Next waits for one. **The selected day is one for the whole app**, as the selected hike is: one tapped in Weather is picked here too, and it changes only when someone picks another or deselects it, never with the hike. Only a link to a hike on its day brings one. The one picked, tapped again, isn't any more. The days, with the weather at the hike; without a hike, each with a small map of Switzerland's weather, as where to go is still open.
@@ -26,10 +26,10 @@ A hike is planned from **Plan this hike** on a card, or picked in Where or in [t
 
 ## Rules
 
-- **The same for a hike, a ride, a ski trail and one of My Hikes** (`selection/plannedWay.ts` tells each in one form). One plan at a time; an activity's Plan shows only its own. **Another activity deselects it**, with its travel; the day stays.
+- **The same for a hike, a ride, a ski trail and one of My Hikes** (`selection/plannedWay.ts` tells each in one form). One plan at a time; an activity's Plan shows only its own. **Another activity deselects it**; the day stays.
 - **Without a start station** it asks for one, in its place; with **No public transport** the plan is the way alone, from an hour that can be picked.
 - **Starting or ending at the start station**: nothing to take there or back, and it says so.
-- **What's picked in Travel** (the connections, when to start, lunch) **is kept over a reload**, for that hike, day and start station; × takes it out with the hike.
+- **What's picked in Travel** (the connections, when to start, lunch) **is kept over a reload**, for that hike, day and start station, for the last dozen: back to a hike on the same day, its trains are there again.
 - **The connection picked is what everything shows**: the map, the overview, Go?, the calendar, the shared picture and the Flyover.
 - Another connection there moves the finish, so the ways back are asked again; the last answer stays meanwhile.
 - **The timetable can't be reached**: it says so, with Try again; the rest stays. No connection says why ("No stop near the start").

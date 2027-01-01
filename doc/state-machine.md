@@ -16,6 +16,8 @@ flowchart LR
 
 ```
 
+**Where✓ means that a hike is selected**: there is only one, the same in every tab, and tapping another one replaces it.
+
 ## Transitions
 
 What the user does in each tab. "Hike" is also a ride or a ski trail, by the activity.

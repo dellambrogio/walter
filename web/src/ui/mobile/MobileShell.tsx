@@ -55,7 +55,7 @@ const OVERVIEW_ZOOM = 8.7
 const WEATHER_TIME_TOP = 200
 
 type Suggestions = Omit<SuggestCardsProps, 'hikes' | 'favourites' | 'planned' | 'onSelect' | 'onHover' | 'suggests'>
-type Card = Omit<ComponentProps<typeof HikeCard>, 'planned' | 'onPlan'>
+type Card = Omit<ComponentProps<typeof HikeCard>, 'onPlan'>
 
 type Props = {
   hidden: boolean // drawing a hike or the Flyover has the whole screen
@@ -100,7 +100,8 @@ type Props = {
   onWay: (way: PlannedWay, fly: boolean) => void // what's planned, on the map again
   openKey: string | null // what's open, as a plan's key
   openWay: PlannedWay | null | undefined // the hike, ride or ski trail open, to plan; null: it can't be (a route of several days, not reachable), undefined: not loaded yet
-  lineCard: ((onPlan: (way: PlannedWay) => void, planned: string | null) => ReactNode) | null // a ride's, a ski trail's or one of My Hikes' card; planned: the plan's key
+  lineCard: ((onPlan: (way: PlannedWay) => void) => ReactNode) | null // a ride's, a ski trail's or one of My Hikes' card
+  onCardShown: (shown: boolean) => void // whether the open one's card can be seen: closed then, it's deselected
   onHover: (id: string | null) => void // the hike the mouse is on, in the list or a card
   mapPicks: number // one more each time something is picked on the map
   openId: string | null // the hike (one of My Hikes: "hike:5"), trail or ride open
@@ -232,17 +233,14 @@ export function MobileShell(p: Props) {
     if (by > 0 && top - by > 40) map.panBy([0, by])
   }
   const plan = (way: PlannedWay) => {
-    // Planned already, the other way round: the same day and step
-    if (!isPlanned) planned.select(way, planned.way?.id === way.id ? planned.step : 1, suggests ?? 'hikes')
+    if (!isPlanned) planned.select(way, suggests ?? 'hikes') // selected with its card already, but a shared hike that isn't saved
     setTab('plan')
   }
-  const { onWay, openWay } = p
+  const { onWay, openWay, onCardShown } = p
   const planPicked = useEffectEvent((way: PlannedWay | null) => {
     setToPlan(false)
     if (!way) return setTab('map') // its card says why, or has its stages
-    if (planned.way?.id !== way.id || isPlanned) return plan(way)
-    onWay(planned.way, false) // planned the other way round: as it is
-    setTab('plan')
+    plan(way)
   })
   useEffect(() => {
     if (toPlan && openWay !== undefined) planPicked(openWay)
@@ -288,10 +286,10 @@ export function MobileShell(p: Props) {
       return
     }
     setOverPlan(false)
-    // Nothing planned yet: the one open is where to go. With one planned already, only Plan this hike takes its place
-    if (to === 'plan' && !planned.way && openId) {
+    // The one open is where to go: as soon as it's loaded
+    if (to === 'plan' && openId && planned.way?.id !== openId) {
       if (openWay) return plan(openWay)
-      if (openWay === undefined) return setToPlan(true) // as soon as it's loaded
+      if (openWay === undefined) return setToPlan(true)
     }
     if (wide && to === 'plan' && planned.way && !isPlanned) onWay(planned.way, true)
     setTab(to)
@@ -314,6 +312,8 @@ export function MobileShell(p: Props) {
 
   // A wide window: what's opened is under the list, in the same column; one picked beside the plan has the whole of it, over the plan
   const split = wide && !p.hidden && p.panelOpen && tab !== 'plan' && !inWeather && !overPlan && !toPlan
+  const cardShown = (tab === 'map' || split) && !toPlan && !noCard
+  useEffect(() => onCardShown(cardShown), [onCardShown, cardShown])
   const list: Omit<HikesPageProps, 'results' | 'saved' | 'hiked'> = {
     words, hikes: isHikes, view, onView: setView, text, place, onPlace: toPlace, counts, failed: p.failed, canton,
     onCanton: (id) => {
@@ -407,7 +407,7 @@ export function MobileShell(p: Props) {
       {map && overview && !layers.terrain && <CantonBubbles map={map} counts={counts} onPick={pickBubble} />}
       {split && <SplitBar />}
       {(tab === 'map' || split) && !toPlan && card && (
-        <HikeCard {...card} planned={isPlanned} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
+        <HikeCard {...card} onPlan={() => card.stage && plan(hikeWay(card.stage))} />
       )}
       {(wide || tab === 'hikes') && (isHikes || !suggests ? (
         <HikesPage key={activity.id} {...list} results={p.results} saved={p.stages?.filter((s) => p.favourites.has(s.id)) ?? []} hiked={p.stages?.filter((s) => p.done.has(s.id)) ?? []} />
@@ -425,7 +425,7 @@ export function MobileShell(p: Props) {
           if (!swapped) return
           // the same hike open on the map turns with it
           if (isPlanned) onWay(swapped, false)
-          planned.select(swapped, planned.step)
+          planned.select(swapped)
         }}
         travel={p.travel} day={p.day} onDay={p.onDay} weather={p.weather} originName={p.originName} onSettings={p.onSettings} daySnow={p.daySnow} onTrack={p.onTrack}
         savedCount={isHikes ? p.favourites.size : suggests === 'rides' ? [...p.favouriteRides].filter((id) => p.suggestions.rideKinds.includes(rideOf(id)?.kind as RideKind)).length : 0}
@@ -452,7 +452,7 @@ export function MobileShell(p: Props) {
         </BottomSheet>
       )}
     </div>
-    {!toPlan && !noCard && p.lineCard?.(plan, planned.way?.key ?? null)}
+    {!toPlan && !noCard && p.lineCard?.(plan)}
     </>
   )
 }
