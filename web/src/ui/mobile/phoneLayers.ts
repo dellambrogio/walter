@@ -6,6 +6,8 @@ import { isOn, type Activity, type OverlayCapability } from '../activities/activ
 
 /** The common ones, always in its Layers sheet, in this order: those the activity has */
 export const PHONE_LAYERS = ['stops', 'webcams', 'viewpoints', 'lifts', 'trails', 'closures', 'centres', 'skirental'] as const satisfies readonly OverlayCapability[]
+/** The last group of More layers, with the 3D buildings and the canton borders too (LayersSheet.tsx) */
+export const MAP_DETAILS = 'Map details'
 /** The others, behind More layers there: what a hiker may look for, by what it's for. The weather's aren't here (Plan's matter), nor the specialist ones (tree types, vegetation height) */
 export const MORE_LAYERS = [
   { title: 'Safety and rules', layers: ['steep', 'wildlife', 'dogs'] },
@@ -13,6 +15,7 @@ export const MORE_LAYERS = [
   { title: 'Places to sleep', layers: ['huts', 'mountainhuts', 'hotels', 'guesthouses', 'camping'] },
   { title: 'To see and do', layers: ['sights', 'swimming', 'parks'] },
   { title: 'Getting around', layers: ['carsharing', 'bikerental'] },
+  { title: MAP_DETAILS, layers: ['forest'] },
 ] as const satisfies readonly { title: string; layers: readonly OverlayCapability[] }[]
 export type MoreLayer = (typeof MORE_LAYERS)[number]['layers'][number]
 

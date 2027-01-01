@@ -17,7 +17,7 @@ import { BottomSheet } from './BottomSheet'
 import { Legend } from './Legend'
 import { hasColours, type OnMap } from './legendGroups'
 import { Row, Rows } from './MenuRows'
-import { ALL_BASES, firstLayers, moreLayers, phoneBases, type Base } from './phoneLayers'
+import { ALL_BASES, firstLayers, MAP_DETAILS, moreLayers, phoneBases, type Base } from './phoneLayers'
 
 type Props = { map: maplibregl.Map | null; routes: Pick<OnMap, 'levels' | 'favourites' | 'favouriteRides' | 'myHikes'>; activity: Activity; zoom: number; value: LayerChoice; onChange: (value: LayerChoice) => void; onClose: () => void }
 
@@ -86,7 +86,8 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
     )
   }
   if (page === 'more') {
-    const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) }))
+    const shown = groups.map((g) => ({ title: g.title, tiles: g.layers.map(tile) })).filter((g) => g.title !== MAP_DETAILS)
+    const details = groups.find((g) => g.title === MAP_DETAILS)?.layers.map(tile) ?? []
     return (
       <BottomSheet key="more" title="More layers" at="tools" onClose={onClose} onBack={() => setPage(null)}>
         {shown.map((g) => (
@@ -95,9 +96,9 @@ export function LayersSheet({ map, routes, activity, zoom, value, onChange, onCl
             <Tiles tiles={g.tiles} />
           </section>
         ))}
-        <section aria-label="Map details">
-          <h3 className="m-rows-title">Map details</h3>
-          <Tiles tiles={[buildings, borders]} />
+        <section aria-label={MAP_DETAILS}>
+          <h3 className="m-rows-title">{MAP_DETAILS}</h3>
+          <Tiles tiles={[buildings, borders, ...details]} />
         </section>
       </BottomSheet>
     )

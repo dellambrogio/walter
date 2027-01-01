@@ -19,6 +19,7 @@ export const LAYER_TEXT: Record<Layer, LayerText> = {
   wildlife: { about: 'Rest zones for wild animals, and the paths allowed' },
   dogs: { about: 'Alps where dogs guard the herds' },
   parks: { about: 'The National Park, regional nature parks and nature discovery parks' },
+  forest: { about: 'Where the woods are' },
   trees: { about: 'Broadleaf or conifer forest' },
   vegetation: { about: 'How tall the trees and bushes are' },
   cycling: { about: 'Signposted cycling routes' },

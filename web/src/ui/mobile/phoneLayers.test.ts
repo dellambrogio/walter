@@ -4,7 +4,7 @@ import { BUILT_IN, isOn, type OverlayCapability } from '../activities/activities
 import { ALL_BASES, drawnOnPhone, firstLayers, MORE_LAYERS, moreLayers, onOwnBase, PHONE_LAYERS, phoneBases } from './phoneLayers'
 
 it('draws the sheet’s layers and a sport’s routes, not the weather’s', () => {
-  expect(drawnOnPhone(['trails', 'fog', 'cycling', 'snow', 'huts', 'toilets', 'trees', 'buildings'])).toEqual(['trails', 'cycling', 'huts', 'toilets', 'buildings'])
+  expect(drawnOnPhone(['trails', 'fog', 'cycling', 'snow', 'huts', 'toilets', 'trees', 'forest', 'buildings'])).toEqual(['trails', 'cycling', 'huts', 'toilets', 'forest', 'buildings'])
 })
 
 it('More layers: each once, only what the activity has, and drawn', () => {
